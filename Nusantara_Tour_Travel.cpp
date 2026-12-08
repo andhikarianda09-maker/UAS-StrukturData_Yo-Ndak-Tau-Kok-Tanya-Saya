@@ -555,6 +555,17 @@ void dfs(int u) {
     }
 }
 
+void menuTraversal() {
+    cout << endl;
+    bfs();
+    cout << endl << "Hasil DFS dari titik 0:" << endl;
+    for (int i = 0; i < JUMLAH_TITIK; i++) {
+        dikunjungi[i] = false;
+    }
+    dfs(0);
+    cout << endl;
+}
+
 // ---------- SHORTEST PATH (Dijkstra) ----------
 void shortestPath() {
     int tujuan;
@@ -654,18 +665,6 @@ void mstPrim() {
     }
     cout << "Total jarak tempuh minimum: " << totalJarak << " km" << endl;
 }
-
-void menuTraversal() {
-    cout << endl;
-    bfs();
-    cout << endl << "Hasil DFS dari titik 0:" << endl;
-    for (int i = 0; i < JUMLAH_TITIK; i++) {
-        dikunjungi[i] = false;
-    }
-    dfs(0);
-    cout << endl;
-}
-
 
 // ================= MAIN =================
 int main() {
