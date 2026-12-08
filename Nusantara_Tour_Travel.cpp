@@ -452,3 +452,116 @@ void menuBooking() {
         else if (pilih != 0) cout << "Pilihan tidak valid!" << endl;
     } while (pilih != 0);
 }
+
+// ================= GRAF (Matriks Ketetanggaan) =================
+const int JUMLAH_TITIK = 10;
+const int INF = 999999;
+int graf[JUMLAH_TITIK][JUMLAH_TITIK];   // 0 artinya tidak ada jalan
+
+void tambahJalan(int a, int b, int jarak) {
+    graf[a][b] = jarak;
+    graf[b][a] = jarak;
+}
+
+void buatGraf() {
+    tambahJalan(0, 1, 5);
+    tambahJalan(0, 4, 7);
+    tambahJalan(0, 2, 3);
+    tambahJalan(1, 3, 4);
+    tambahJalan(1, 5, 6);
+    tambahJalan(3, 5, 3);
+    tambahJalan(3, 7, 8);
+    tambahJalan(5, 7, 4);
+    tambahJalan(5, 9, 7);
+    tambahJalan(7, 9, 2);
+    tambahJalan(2, 4, 2);
+    tambahJalan(4, 6, 5);
+    tambahJalan(4, 8, 6);
+    tambahJalan(2, 6, 9);
+    tambahJalan(6, 8, 3);
+    tambahJalan(8, 9, 5);
+}
+
+// ---------- BFS ----------
+// tetangga dikunjungi dari yang jaraknya paling dekat
+void bfs() {
+    bool sudah[JUMLAH_TITIK];
+    int level[JUMLAH_TITIK];
+    int antrian[JUMLAH_TITIK];
+    int depan = 0, belakang = 0;
+
+    for (int i = 0; i < JUMLAH_TITIK; i++) {
+        sudah[i] = false;
+        level[i] = 0;
+    }
+
+    antrian[belakang] = 0;
+    belakang++;
+    sudah[0] = true;
+
+    cout << "Hasil BFS dari titik 0:" << endl;
+    int levelSekarang = -1;
+
+    while (depan < belakang) {
+        int u = antrian[depan];
+        depan++;
+
+        if (level[u] != levelSekarang) {
+            levelSekarang = level[u];
+            cout << endl << "Tahap " << levelSekarang << " : ";
+        }
+        cout << u << " ";
+
+        // kumpulkan tetangga yang belum dikunjungi
+        int tetangga[JUMLAH_TITIK];
+        int jml = 0;
+        for (int v = 0; v < JUMLAH_TITIK; v++) {
+            if (graf[u][v] != 0 && !sudah[v]) {
+                tetangga[jml] = v;
+                jml++;
+            }
+        }
+        // urutkan tetangga berdasarkan jarak (bubble sort)
+        for (int i = 0; i < jml - 1; i++) {
+            for (int j = 0; j < jml - i - 1; j++) {
+                if (graf[u][tetangga[j]] > graf[u][tetangga[j + 1]]) {
+                    int temp = tetangga[j];
+                    tetangga[j] = tetangga[j + 1];
+                    tetangga[j + 1] = temp;
+                }
+            }
+        }
+        // masukkan ke antrian
+        for (int i = 0; i < jml; i++) {
+            sudah[tetangga[i]] = true;
+            level[tetangga[i]] = level[u] + 1;
+            antrian[belakang] = tetangga[i];
+            belakang++;
+        }
+    }
+    cout << endl;
+}
+
+// ---------- DFS ----------
+bool dikunjungi[JUMLAH_TITIK];
+
+void dfs(int u) {
+    dikunjungi[u] = true;
+    cout << u << " ";
+    for (int v = 0; v < JUMLAH_TITIK; v++) {
+        if (graf[u][v] != 0 && !dikunjungi[v]) {
+            dfs(v);
+        }
+    }
+}
+
+void menuTraversal() {
+    cout << endl;
+    bfs();
+    cout << endl << "Hasil DFS dari titik 0:" << endl;
+    for (int i = 0; i < JUMLAH_TITIK; i++) {
+        dikunjungi[i] = false;
+    }
+    dfs(0);
+    cout << endl;
+}
