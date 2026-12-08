@@ -201,3 +201,254 @@ void menuSorting() {
         tampilPaket(salinan[i]);
     }
 }
+
+// ================= SEARCHING =================
+// Linear Search berdasarkan nama
+void cariNama() {
+    string kata;
+    cout << "Masukkan nama destinasi: ";
+    cin.ignore();
+    getline(cin, kata);
+    kata = keHurufKecil(kata);
+
+    bool ketemu = false;
+    for (int i = 0; i < JUMLAH_PAKET; i++) {
+        string nama = keHurufKecil(dataPaket[i].nama);
+        if (nama.find(kata) != string::npos) {
+            if (!ketemu) {
+                cout << endl;
+                tampilHeader();
+            }
+            tampilPaket(dataPaket[i]);
+            ketemu = true;
+        }
+    }
+    if (!ketemu) {
+        cout << "Paket tidak ditemukan." << endl;
+    }
+}
+
+// Binary Search berdasarkan kisaran harga (data harus urut dulu)
+void cariHarga() {
+    int hargaMin, hargaMax;
+    cout << "Harga minimum: ";
+    cin >> hargaMin;
+    cout << "Harga maksimum: ";
+    cin >> hargaMax;
+
+    Paket salinan[JUMLAH_PAKET];
+    for (int i = 0; i < JUMLAH_PAKET; i++) {
+        salinan[i] = dataPaket[i];
+    }
+    bubbleSort(salinan, JUMLAH_PAKET, 2, true);
+
+    // binary search untuk cari posisi pertama yang harganya >= hargaMin
+    int kiri = 0, kanan = JUMLAH_PAKET - 1;
+    int posisi = JUMLAH_PAKET;
+    while (kiri <= kanan) {
+        int tengah = (kiri + kanan) / 2;
+        if (salinan[tengah].harga >= hargaMin) {
+            posisi = tengah;
+            kanan = tengah - 1;
+        } else {
+            kiri = tengah + 1;
+        }
+    }
+
+    bool ketemu = false;
+    for (int i = posisi; i < JUMLAH_PAKET; i++) {
+        if (salinan[i].harga > hargaMax) {
+            break;
+        }
+        if (!ketemu) {
+            cout << endl;
+            tampilHeader();
+        }
+        tampilPaket(salinan[i]);
+        ketemu = true;
+    }
+    if (!ketemu) {
+        cout << "Tidak ada paket pada kisaran harga tersebut." << endl;
+    }
+}
+
+void menuSearching() {
+    int pilih;
+    cout << "1. Cari berdasarkan Nama (Linear Search)" << endl;
+    cout << "2. Cari berdasarkan Kisaran Harga (Binary Search)" << endl;
+    cout << "Pilih: ";
+    cin >> pilih;
+
+    if (pilih == 1) {
+        cariNama();
+    } else if (pilih == 2) {
+        cariHarga();
+    } else {
+        cout << "Pilihan tidak valid!" << endl;
+    }
+}
+
+// ================= KERANJANG (ARRAY) & RIWAYAT (HASH) =================
+const int MAKS_KERANJANG = 20;
+int keranjang[MAKS_KERANJANG];   // menyimpan ID paket
+int jumlahKeranjang = 0;
+
+struct Booking {
+    string idBooking;
+    int items[MAKS_KERANJANG];
+    int jumlah;
+    long long total;
+    Booking* next;
+};
+
+const int UKURAN_RIWAYAT = 7;
+Booking* tabelRiwayat[UKURAN_RIWAYAT];
+int nomorBooking = 0;
+
+// fungsi hash untuk string: jumlah kode ASCII mod 7
+int hashString(string s) {
+    int total = 0;
+    for (int i = 0; i < s.length(); i++) {
+        total = total + s[i];
+    }
+    return total % UKURAN_RIWAYAT;
+}
+
+void tambahKeKeranjang() {
+    int id;
+    cout << "Masukkan ID paket: ";
+    cin >> id;
+
+    Node* p = cariDiHash(id);
+    if (p == NULL) {
+        cout << "ID paket tidak ditemukan." << endl;
+        return;
+    }
+    for (int i = 0; i < jumlahKeranjang; i++) {
+        if (keranjang[i] == id) {
+            cout << "Paket sudah ada di itinerary." << endl;
+            return;
+        }
+    }
+    if (jumlahKeranjang == MAKS_KERANJANG) {
+        cout << "Keranjang penuh." << endl;
+        return;
+    }
+    keranjang[jumlahKeranjang] = id;
+    jumlahKeranjang++;
+    cout << p->data.nama << " berhasil ditambahkan." << endl;
+}
+
+void hapusDariKeranjang() {
+    int id;
+    cout << "Masukkan ID paket yang dihapus: ";
+    cin >> id;
+
+    int posisi = -1;
+    for (int i = 0; i < jumlahKeranjang; i++) {
+        if (keranjang[i] == id) {
+            posisi = i;
+        }
+    }
+    if (posisi == -1) {
+        cout << "Paket tidak ada di itinerary." << endl;
+        return;
+    }
+    // geser elemen setelahnya ke kiri
+    for (int i = posisi; i < jumlahKeranjang - 1; i++) {
+        keranjang[i] = keranjang[i + 1];
+    }
+    jumlahKeranjang--;
+    cout << "Paket berhasil dihapus." << endl;
+}
+
+void lihatKeranjang() {
+    if (jumlahKeranjang == 0) {
+        cout << "Itinerary masih kosong." << endl;
+        return;
+    }
+    long long total = 0;
+    tampilHeader();
+    for (int i = 0; i < jumlahKeranjang; i++) {
+        Node* p = cariDiHash(keranjang[i]);
+        tampilPaket(p->data);
+        total = total + p->data.harga;
+    }
+    cout << "------------------------------------------------------------------" << endl;
+    cout << "Total: " << formatRupiah(total) << endl;
+}
+
+void checkout() {
+    if (jumlahKeranjang == 0) {
+        cout << "Itinerary masih kosong." << endl;
+        return;
+    }
+
+    Booking* baru = new Booking;
+    nomorBooking++;
+    string angka = to_string(nomorBooking);
+    while (angka.length() < 3) {
+        angka = "0" + angka;
+    }
+    baru->idBooking = "BK" + angka;
+    baru->jumlah = jumlahKeranjang;
+    baru->total = 0;
+    for (int i = 0; i < jumlahKeranjang; i++) {
+        baru->items[i] = keranjang[i];
+        baru->total = baru->total + cariDiHash(keranjang[i])->data.harga;
+    }
+
+    // masukkan ke awal chain pada tabel riwayat
+    int idx = hashString(baru->idBooking);
+    baru->next = tabelRiwayat[idx];
+    tabelRiwayat[idx] = baru;
+
+    jumlahKeranjang = 0;   // keranjang dikosongkan
+    cout << "Checkout berhasil!" << endl;
+    cout << "ID Booking : " << baru->idBooking << endl;
+    cout << "Total      : " << formatRupiah(baru->total) << endl;
+}
+
+void lihatRiwayat() {
+    string id;
+    cout << "Masukkan ID Booking (contoh BK001): ";
+    cin >> id;
+
+    Booking* bantu = tabelRiwayat[hashString(id)];
+    while (bantu != NULL) {
+        if (bantu->idBooking == id) {
+            cout << endl << "ID Booking: " << bantu->idBooking << endl;
+            tampilHeader();
+            for (int i = 0; i < bantu->jumlah; i++) {
+                tampilPaket(cariDiHash(bantu->items[i])->data);
+            }
+            cout << "------------------------------------------------------------------" << endl;
+            cout << "Total: " << formatRupiah(bantu->total) << endl;
+            return;
+        }
+        bantu = bantu->next;
+    }
+    cout << "ID Booking tidak ditemukan." << endl;
+}
+
+void menuBooking() {
+    int pilih;
+    do {
+        cout << endl << "--- Keranjang Booking & Riwayat ---" << endl;
+        cout << "1. Tambah paket ke itinerary" << endl;
+        cout << "2. Hapus paket dari itinerary" << endl;
+        cout << "3. Lihat itinerary" << endl;
+        cout << "4. Checkout" << endl;
+        cout << "5. Lihat riwayat berdasarkan ID Booking" << endl;
+        cout << "0. Kembali" << endl;
+        cout << "Pilih: ";
+        cin >> pilih;
+
+        if (pilih == 1) tambahKeKeranjang();
+        else if (pilih == 2) hapusDariKeranjang();
+        else if (pilih == 3) lihatKeranjang();
+        else if (pilih == 4) checkout();
+        else if (pilih == 5) lihatRiwayat();
+        else if (pilih != 0) cout << "Pilihan tidak valid!" << endl;
+    } while (pilih != 0);
+}
