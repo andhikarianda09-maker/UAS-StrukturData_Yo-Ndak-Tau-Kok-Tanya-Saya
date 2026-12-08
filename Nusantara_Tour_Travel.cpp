@@ -555,6 +555,106 @@ void dfs(int u) {
     }
 }
 
+// ---------- SHORTEST PATH (Dijkstra) ----------
+void shortestPath() {
+    int tujuan;
+    cout << "Masukkan titik tujuan (1-9): ";
+    cin >> tujuan;
+    if (tujuan < 1 || tujuan > 9) {
+        cout << "Titik tidak valid!" << endl;
+        return;
+    }
+
+    int jarak[JUMLAH_TITIK];
+    int sebelum[JUMLAH_TITIK];
+    bool selesai[JUMLAH_TITIK];
+
+    for (int i = 0; i < JUMLAH_TITIK; i++) {
+        jarak[i] = INF;
+        sebelum[i] = -1;
+        selesai[i] = false;
+    }
+    jarak[0] = 0;
+
+    for (int k = 0; k < JUMLAH_TITIK; k++) {
+        // cari titik belum selesai dengan jarak terkecil
+        int u = -1;
+        for (int i = 0; i < JUMLAH_TITIK; i++) {
+            if (!selesai[i] && (u == -1 || jarak[i] < jarak[u])) {
+                u = i;
+            }
+        }
+        selesai[u] = true;
+
+        for (int v = 0; v < JUMLAH_TITIK; v++) {
+            if (graf[u][v] != 0 && jarak[u] + graf[u][v] < jarak[v]) {
+                jarak[v] = jarak[u] + graf[u][v];
+                sebelum[v] = u;
+            }
+        }
+    }
+
+    // susun rute dari tujuan mundur ke titik 0
+    int rute[JUMLAH_TITIK];
+    int panjang = 0;
+    int now = tujuan;
+    while (now != -1) {
+        rute[panjang] = now;
+        panjang++;
+        now = sebelum[now];
+    }
+
+    cout << endl << "Rute terpendek : ";
+    for (int i = panjang - 1; i >= 0; i--) {
+        cout << rute[i];
+        if (i != 0) cout << " -> ";
+    }
+    cout << endl;
+    cout << "Jarak total    : " << jarak[tujuan] << " km" << endl;
+    cout << "Biaya transport: " << jarak[tujuan] << " km x Rp 3.500 = "
+         << formatRupiah((long long)jarak[tujuan] * 3500) << endl;
+}
+
+// ---------- MST (Prim) ----------
+void mstPrim() {
+    int bobot[JUMLAH_TITIK];
+    int induk[JUMLAH_TITIK];
+    bool masuk[JUMLAH_TITIK];
+    int totalJarak = 0;
+
+    for (int i = 0; i < JUMLAH_TITIK; i++) {
+        bobot[i] = INF;
+        induk[i] = -1;
+        masuk[i] = false;
+    }
+    bobot[0] = 0;
+
+    cout << endl << "Jalur Shuttle Bus (Minimum Spanning Tree - Prim):" << endl;
+
+    for (int k = 0; k < JUMLAH_TITIK; k++) {
+        int u = -1;
+        for (int i = 0; i < JUMLAH_TITIK; i++) {
+            if (!masuk[i] && (u == -1 || bobot[i] < bobot[u])) {
+                u = i;
+            }
+        }
+        masuk[u] = true;
+
+        if (induk[u] != -1) {
+            cout << "Titik " << induk[u] << " - Titik " << u << " : " << bobot[u] << " km" << endl;
+            totalJarak = totalJarak + bobot[u];
+        }
+
+        for (int v = 0; v < JUMLAH_TITIK; v++) {
+            if (graf[u][v] != 0 && !masuk[v] && graf[u][v] < bobot[v]) {
+                bobot[v] = graf[u][v];
+                induk[v] = u;
+            }
+        }
+    }
+    cout << "Total jarak tempuh minimum: " << totalJarak << " km" << endl;
+}
+
 void menuTraversal() {
     cout << endl;
     bfs();
@@ -564,4 +664,59 @@ void menuTraversal() {
     }
     dfs(0);
     cout << endl;
+}
+
+
+// ================= MAIN =================
+int main() {
+    // isi hash table dengan data paket
+    for (int i = 0; i < UKURAN_HASH; i++) tabelHash[i] = NULL;
+    for (int i = 0; i < UKURAN_RIWAYAT; i++) tabelRiwayat[i] = NULL;
+    for (int i = 0; i < JUMLAH_PAKET; i++) {
+        masukkanKeHash(dataPaket[i]);
+    }
+
+    // isi graf awal dengan 0
+    for (int i = 0; i < JUMLAH_TITIK; i++) {
+        for (int j = 0; j < JUMLAH_TITIK; j++) {
+            graf[i][j] = 0;
+        }
+    }
+    buatGraf();
+
+    int pilihan;
+    do {
+        cout << endl;
+        cout << "=========== NUSANTARA TOUR & TRAVEL ===========" << endl;
+        cout << "1. Urutkan Paket Wisata (Sorting)" << endl;
+        cout << "2. Cari Paket berdasarkan ID (Hash)" << endl;
+        cout << "3. Cari Paket berdasarkan Nama / Harga (Searching)" << endl;
+        cout << "4. Keranjang Booking & Riwayat Pemesanan" << endl;
+        cout << "5. Rekomendasi Urutan Kunjungan (BFS & DFS)" << endl;
+        cout << "6. Rute Terpendek & Biaya Transportasi" << endl;
+        cout << "7. Jalur Shuttle Bus (Minimum Spanning Tree)" << endl;
+        cout << "0. Keluar" << endl;
+        cout << "Pilih menu: ";
+        cin >> pilihan;
+
+        switch (pilihan) {
+        case 1: menuSorting();
+        break;
+        case 2: menuCarilD();
+        break;
+        case 3: menuSearching();
+        break;
+        case 4: menuBooking();
+        break;
+        case 5: menuTraversal();
+        break;
+        case 6: shortestPath();
+        break;
+        case 7: mstPrim(); break;
+        case 0: cout << "Terima kasih!" << endl;
+        break;
+        default: cout << "Menu tidak valid!" << endl;
+        }
+     } while (pilihan != 0);
+ return 0;
 }
