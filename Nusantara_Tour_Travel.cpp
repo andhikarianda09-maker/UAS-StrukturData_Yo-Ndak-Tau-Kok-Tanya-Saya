@@ -453,7 +453,7 @@ void menuBooking() {
     } while (pilih != 0);
 }
 
-// ================= GRAF (Matriks Ketetanggaan) =================
+// ================= GRAPH (Matriks Ketetanggaan) =================
 const int JUMLAH_TITIK = 10;
 const int INF = 999999;
 int graf[JUMLAH_TITIK][JUMLAH_TITIK];   // 0 artinya tidak ada jalan
@@ -483,7 +483,6 @@ void buatGraf() {
 }
 
 // ---------- BFS ----------
-// tetangga dikunjungi dari yang jaraknya paling dekat
 void bfs() {
     bool sudah[JUMLAH_TITIK];
     int level[JUMLAH_TITIK];
@@ -699,23 +698,17 @@ int main() {
         cin >> pilihan;
 
         switch (pilihan) {
-        case 1: menuSorting();
-        break;
-        case 2: menuCarilD();
-        break;
-        case 3: menuSearching();
-        break;
-        case 4: menuBooking();
-        break;
-        case 5: menuTraversal();
-        break;
-        case 6: shortestPath();
-        break;
-        case 7: mstPrim(); break;
-        case 0: cout << "Terima kasih!" << endl;
-        break;
-        default: cout << "Menu tidak valid!" << endl;
+            case 1: menuSorting(); break;
+            case 2: menuCariID(); break;
+            case 3: menuSearching(); break;
+            case 4: menuBooking(); break;
+            case 5: menuTraversal(); break;
+            case 6: shortestPath(); break;
+            case 7: mstPrim(); break;
+            case 0: cout << "Terima kasih!" << endl; break;
+            default: cout << "Menu tidak valid!" << endl;
         }
-     } while (pilihan != 0);
- return 0;
+    } while (pilihan != 0);
+
+    return 0;
 }
